@@ -1,0 +1,29 @@
+[
+  {
+    "id": "b747",
+    "name": "✈️ Biệt thự Boeing 747",
+    "builtin": true
+  },
+  {
+    "id": "campus_ute",
+    "name": "🏫 ĐH Sư phạm Kỹ thuật Đà Nẵng (48 Cao Thắng)",
+    "lat": 16.0738,
+    "lon": 108.1497,
+    "radius": 1000,
+    "geocode": "48 Cao Thắng, Hải Châu, Đà Nẵng"
+  },
+  {
+    "id": "ho_guom_ha_noi_8961",
+    "name": "📍 Hồ Hoàn Kiếm, Phường Hoàn Kiếm",
+    "lat": 21.028831,
+    "lon": 105.852536,
+    "radius": 1000
+  },
+  {
+    "id": "cau_rong_da_nang_9370",
+    "name": "📍 Cầu Rồng, Trần Hưng Đạo",
+    "lat": 16.061168,
+    "lon": 108.227897,
+    "radius": 1000
+  }
+]

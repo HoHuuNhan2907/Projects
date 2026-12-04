@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Biệt Thự Boeing 747 - Mạng LAN Multiplayer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+    <div id="crosshair"></div>
+
+    <!-- Join Modal Dialog -->
+    <div id="modal-join">
+        <div class="glass modal-card">
+            <h2>✈️ Biệt Thự Boeing 747</h2>
+            <p>Tham gia phòng tiệc Mạng LAN cùng bạn bè</p>
+
+            <div class="form-group">
+                <label for="input-nickname">Tên biệt danh của bạn:</label>
+                <input type="text" id="input-nickname" class="form-input" placeholder="Ví dụ: Cơ Trưởng Minh, Khách VIP..." maxlength="20">
+            </div>
+
+            <div class="form-group">
+                <label>Chọn nhân vật:</label>
+                <div style="display:flex; gap:18px; margin-top:6px;">
+                    <label style="cursor:pointer;"><input type="radio" name="gender" value="male" checked> 🧑 Nam</label>
+                    <label style="cursor:pointer;"><input type="radio" name="gender" value="female"> 👩 Nữ</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Màu da:</label>
+                <div class="color-picker-row">
+                    <div class="skin-option color-option" style="background:#eab897;" data-skin="light" title="Sáng"></div>
+                    <div class="skin-option color-option" style="background:#d9a577;" data-skin="yellow" title="Vàng"></div>
+                    <div class="skin-option color-option selected" style="background:#9c6d4e;" data-skin="" title="Mặc định"></div>
+                    <div class="skin-option color-option" style="background:#7a4a2e;" data-skin="brown" title="Nâu"></div>
+                    <div class="skin-option color-option" style="background:#4a2c1c;" data-skin="dark" title="Nâu đậm"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Chọn màu đại diện nhân vật 3D:</label>
+                <div class="color-picker-row">
+                    <div class="color-option selected" style="background:#38bdf8;" data-color="#38bdf8"></div>
+                    <div class="color-option" style="background:#f43f5e;" data-color="#f43f5e"></div>
+                    <div class="color-option" style="background:#22c55e;" data-color="#22c55e"></div>
+                    <div class="color-option" style="background:#eab308;" data-color="#eab308"></div>
+                    <div class="color-option" style="background:#a855f7;" data-color="#a855f7"></div>
+                    <div class="color-option" style="background:#f97316;" data-color="#f97316"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="input-hair">Kiểu tóc:</label>
+                <select id="input-hair" class="form-input">
+                    <option value="">Mặc định (theo giới tính)</option>
+                    <option value="short">Ngắn gọn gàng</option>
+                    <option value="afro">Xù / xoăn</option>
+                    <option value="bob">Bob ngang cằm</option>
+                    <option value="long">Tóc dài</option>
+                    <option value="ponytail">Đuôi ngựa</option>
+                    <option value="bun">Búi tóc</option>
+                    <option value="none">Trọc</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Màu tóc:</label>
+                <div class="color-picker-row">
+                    <div class="hair-color-option color-option selected" style="background:#2b1b12;" data-color="#2b1b12"></div>
+                    <div class="hair-color-option color-option" style="background:#6b4423;" data-color="#6b4423"></div>
+                    <div class="hair-color-option color-option" style="background:#d9b060;" data-color="#d9b060"></div>
+                    <div class="hair-color-option color-option" style="background:#a0382a;" data-color="#a0382a"></div>
+                    <div class="hair-color-option color-option" style="background:#b8b8b8;" data-color="#b8b8b8"></div>
+                    <div class="hair-color-option color-option" style="background:#e86aa8;" data-color="#e86aa8"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Màn chơi:</label>
+                <div style="display:flex; gap:10px; align-items:center; margin-top:6px;">
+                    <b id="level-current" style="flex:1; font-size:13px;">…</b>
+                    <button type="button" class="tool-btn" style="width:auto; padding:6px 12px;" onclick="openLevelMenu()">🗺️ Đổi màn</button>
+                </div>
+            </div>
+
+            <button class="join-btn" onclick="joinGame()">VÀO NHÀ CHƠI (JOIN LAN)</button>
+        </div>
+    </div>
+
+    <!-- Main In-Game HUD -->
+    <div id="hud">
+        <!-- Top Bar -->
+        <div id="top-bar" class="glass">
+            <div class="brand">
+                <span class="brand-icon">✈️</span>
+                <div class="title">
+                    <h1>Boeing 747 Villa & Sanctuary (Mạng LAN Nội Bộ)</h1>
+                    <p>Khoang máy bay MSFS 2020 + Hệ sinh thái Empire Earth II</p>
+                </div>
+            </div>
+            <div class="lan-status">
+                <div class="dot"></div>
+                <span id="lan-count-text">Mạng LAN: Đang kết nối...</span>
+            </div>
+            <div id="mobile-bar">
+                <button id="m-btn-menu" onclick="toggleMobilePanel('m-menu')">☰ Menu</button>
+                <button id="m-btn-chat" onclick="toggleMobilePanel('m-chat')">💬</button>
+            </div>
+        </div>
+
+        <!-- Left Toolbar -->
+        <div id="toolbar" class="glass">
+            <div class="section-label">Màn Chơi</div>
+            <button class="tool-btn" onclick="openLevelMenu()"><span>🗺️</span> Đổi Màn Chơi</button>
+
+            <div class="section-label">Chế Độ Xem</div>
+            <button class="tool-btn active" id="btn-orbit" onclick="setCameraMode('orbit')">
+                <span>🔄</span> Xoay Toàn Cảnh (Orbit)
+            </button>
+            <button class="tool-btn" id="btn-walk" onclick="setCameraMode('walk')">
+                <span>🚶‍♂️</span> Đi Bộ (Walk Mode)
+            </button>
+            <button class="tool-btn campus-only" id="btn-swim" onclick="toggleSwim()"><span>🏊</span> Bơi: Bật (Z)</button>
+            <button class="tool-btn" id="btn-view" onclick="toggleView()">
+                <span>🧍</span> Góc Nhìn: Ngoài Thân (V)
+            </button>
+            <button class="tool-btn" id="btn-emote" onclick="toggleEmotePanel()">
+                <span>💃</span> Hành Động / Emote (G)
+            </button>
+            <button class="tool-btn" id="btn-xray" onclick="toggleXray()">
+                <span>✂️</span> Mở Cắt Nóc / Nội Thất
+            </button>
+
+            <button class="tool-btn" onclick="cycleLivery()">
+                <span>🎨</span> Đổi Sơn Máy Bay (Livery)
+            </button>
+
+            <div class="section-label">Âm Thanh</div>
+            <button class="tool-btn" id="btn-music" onclick="toggleMusic()"><span>🎵</span> Nhạc: Tắt (M)</button>
+            <button class="tool-btn" id="btn-music-pick" onclick="pickMusic()"><span>📂</span> Chọn nhạc từ máy tính</button>
+            <div style="display:flex; align-items:center; gap:8px; padding:2px 6px 6px;">
+                <span style="font-size:13px;">🔉</span>
+                <input type="range" id="music-vol" min="0" max="100" value="60" style="flex:1; accent-color:#38bdf8;">
+            </div>
+            <div id="music-track" style="font-size:11px; color:#94a3b8; padding:0 6px 6px; word-break:break-word;"></div>
+            <button class="tool-btn active" id="btn-birds" onclick="toggleBirds()"><span>🐦</span> Tiếng chim: Bật</button>
+            <input type="file" id="music-file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus" multiple style="display:none">
+
+            <div class="section-label">Tương Tác Thế Giới</div>
+            <button class="tool-btn" onclick="sendWorldAction('toggle_night')">🌙 Bật/Tắt Đèn Đêm</button>
+            <button class="tool-btn" onclick="sendWorldAction('toggle_bbq')">🥩 Bật Lò Nướng BBQ</button>
+            <button class="tool-btn" onclick="sendWorldAction('cockpit_alarm')">🚨 Còi Báo Động Buồng Lái</button>
+            <button class="tool-btn" onclick="sendWorldAction('toggle_door')">🚪 Mở / Đóng Cửa Máy Bay (E)</button>
+
+            <div class="section-label">Tư Thế</div>
+            <button class="tool-btn" onclick="togglePosture('sit')"><span>🪑</span> Ngồi Ghế (B)</button>
+            <button class="tool-btn" onclick="togglePosture('lie')"><span>🛏️</span> Nằm Giường / Phơi Nắng (N)</button>
+            <button class="tool-btn" onclick="toggleLieStyle()"><span>🙆</span> Đổi Kiểu Nằm: Kê Tay Sau Gáy (H)</button>
+
+            <div class="section-label">Dịch Chuyển Khu Vực</div>
+            <button class="tool-btn" onclick="teleportPlayer('nose')">🛋️ Phòng Khách Mũi</button>
+            <button class="tool-btn" onclick="teleportPlayer('dining')">🍽️ Bếp & Bàn Tiệc</button>
+            <button class="tool-btn" onclick="teleportPlayer('wing')">☀️ Sân BBQ Ngoài Trời</button>
+            <button class="tool-btn" onclick="teleportPlayer('upper')">🛏️ Master Suite Tầng 2</button>
+            <button class="tool-btn" onclick="teleportPlayer('desk')">💻 Bàn Làm Việc</button>
+        </div>
+
+        <!-- Online Players in LAN (Top Right) -->
+        <div id="player-list-panel" class="glass">
+            <div class="section-label">Danh Sách Bạn Bè Trong Nhà</div>
+            <div id="player-list-container">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+
+        <!-- Bottom Controls & Chat -->
+        <div id="bottom-container">
+            <!-- Live Chat Box -->
+            <div id="chat-panel" class="glass">
+                <div id="chat-messages"></div>
+                <div id="chat-input-box">
+                    <input type="text" id="chat-input" placeholder="Gõ tin nhắn trò chuyện (Enter)..." maxlength="100">
+                    <button id="voice-btn" onclick="toggleVoice()" title="Bật/tắt đọc tin nhắn thành tiếng">🔊</button>
+                    <button id="chat-btn" onclick="sendChatMessage()">Gửi</button>
+                </div>
+            </div>
+
+            <!-- Guide and Invite link -->
+            <div id="info-panel" class="glass">
+                <div><strong>Chia sẻ link cho bạn bè cùng Wi-Fi/LAN:</strong></div>
+                <div class="invite-badge" id="lan-url-display">http://...</div>
+                <div style="color:#94a3b8; font-size:11px;">
+                    Đi bộ / lái xe: <span style="color:#fff; font-weight:600;">W, A, S, D</span> | Chuột xoay nhìn | <span style="color:#fff; font-weight:600;">E</span> lên/xuống xe (hoặc mở cửa 747) | <span style="color:#fff; font-weight:600;">Space</span> nhảy / phanh gấp | <span style="color:#fff; font-weight:600;">Shift trái / R</span> chạy | <span style="color:#fff; font-weight:600;">T</span> đặt tên đường | <span style="color:#fff; font-weight:600;">Z</span> bơi | <span style="color:#fff; font-weight:600;">V</span> đổi góc nhìn | <span style="color:#fff; font-weight:600;">M</span> bật/tắt nhạc | <span style="color:#fff; font-weight:600;">B</span> ngồi ghế | <span style="color:#fff; font-weight:600;">N</span> nằm (<span style="color:#fff; font-weight:600;">H</span> đổi kiểu nằm) | Lăn chuột zoom | <span style="color:#fff; font-weight:600;">ESC</span> nhả chuột
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Điều khiển cảm ứng (chỉ hiện trên điện thoại khi đang ở chế độ Đi Bộ) -->
+    <div id="street-toast"><i>🛣️</i><b></b></div>
+    <div id="street-dialog">
+        <div class="sd-box">
+            <div class="sd-title">✏️ Đặt tên cho đoạn đường này</div>
+            <input type="text" id="street-dialog-input" maxlength="40" placeholder="Ví dụ: Đường Hoa Sữa" autocomplete="off">
+            <div class="sd-note">Mọi người chơi trong màn này đều thấy tên bạn đặt.</div>
+            <div class="sd-row">
+                <button type="button" id="street-dialog-del" class="sd-del">Xoá tên</button>
+                <span style="flex:1"></span>
+                <button type="button" id="street-dialog-cancel">Huỷ</button>
+                <button type="button" id="street-dialog-ok" class="sd-ok">Lưu</button>
+            </div>
+        </div>
+    </div>
+    <button type="button" id="jump-btn" class="campus-only" onpointerdown="event.preventDefault(); doJump()" title="Nhảy (Space)"><b>⤴</b><small>Nhảy</small></button>
+    <button type="button" id="swim-btn" class="campus-only lit" onclick="toggleSwim()" title="Bật/tắt chế độ bơi (Z)"><b>🏊</b><small>Bật</small></button>
+
+    <div id="touch-ui">
+        <div id="joy"><div id="joy-knob"></div></div>
+        <button id="kb-toggle" type="button" aria-label="Bàn phím ảo">⌨</button>
+        <div id="kb-pad">
+            <button type="button" data-key="KeyE"><b>E</b><small>Cửa</small></button>
+            <button type="button" data-key="KeyB"><b>B</b><small>Ngồi</small></button>
+            <button type="button" data-key="KeyN"><b>N</b><small>Nằm</small></button>
+            <button type="button" data-key="KeyC" id="kb-c"><b>C</b><small>Cúi</small></button>
+            <button type="button" data-key="KeyZ" id="kb-z" class="campus-only lit"><b>Z</b><small>Bơi</small></button>
+            <button type="button" data-key="Space" class="campus-only"><b>␣</b><small>Nhảy</small></button>
+            <button type="button" data-key="KeyT" class="campus-only"><b>T</b><small>Đặt tên</small></button>
+            <button type="button" data-key="KeyV"><b>V</b><small>Góc nhìn</small></button>
+            <button type="button" data-key="ShiftLeft"><b>⇧</b><small>Chạy</small></button>
+            <button type="button" data-key="KeyM"><b>M</b><small>Nhạc</small></button>
+        </div>
+        <div id="touch-hint">Kéo vòng tròn để đi · Vuốt màn hình để xoay nhìn</div>
+    </div>
+
+    <div id="boot-status">Đang tải thư viện 3D...</div>
+
+    <!-- Nạp three.js: ưu tiên thư mục lib/ (chạy offline), sau đó thử các CDN -->
+    <script>
+    (function () {
+        const status = document.getElementById('boot-status');
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = src;
+                s.onload = () => resolve(src);
+                s.onerror = () => { s.remove(); reject(new Error(src)); };
+                document.head.appendChild(s);
+            });
+        }
+        async function loadAny(list, test) {
+            for (const src of list) {
+                try { await loadScript(src); if (test()) return true; } catch (e) { console.warn('Không tải được', src); }
+            }
+            return false;
+        }
+        // Hiện mọi lỗi JavaScript ngay trên màn hình để dễ chẩn đoán
+        function showErr(msg) {
+            status.className = 'error'; status.classList.remove('hidden');
+            status.textContent = '⚠️ Lỗi: ' + msg;
+        }
+        window.addEventListener('error', e => showErr(e.message + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '')));
+        window.addEventListener('unhandledrejection', e => showErr(String(e.reason && e.reason.message || e.reason)));
+        (async function () {
+            const okThree = await loadAny([
+                'lib/three.min.js',
+                'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+                'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+                'https://unpkg.com/three@0.128.0/build/three.min.js'
+            ], () => !!window.THREE);
+            const okOrbit = okThree && await loadAny([
+                'lib/OrbitControls.js',
+                'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js',
+                'https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js'
+            ], () => !!(window.THREE && THREE.OrbitControls));
+            if (!okThree || !okOrbit) {
+                status.className = 'error';
+                status.innerHTML = '❌ Không tải được thư viện three.js (máy cần có Internet ở lần chạy đầu).<br>' +
+                    'Hãy chạy lại file .bat khi có mạng, server sẽ tự tải về thư mục <b>lib/</b>.';
+                return;
+            }
+            // GLTFLoader là tuỳ chọn: chỉ cần khi bạn bỏ file .glb vào thư mục models/
+            await loadAny([
+                'lib/GLTFLoader.js',
+                'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js',
+                'https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js'
+            ], () => !!(window.THREE && THREE.GLTFLoader));
+            try { await loadScript('collision.js?v=' + Date.now()); await loadScript('campus.js?v=' + Date.now()); try { await loadScript('human_anim.js?v=' + Date.now()); } catch (e) { console.warn('Không tải được human_anim.js'); } try { await loadScript('vehicles.js?v=' + Date.now()); } catch (e) { console.warn('Không tải được vehicles.js'); } await loadScript('game.js?v=' + Date.now()); }
+            catch (e) { status.className = 'error'; status.textContent = '❌ Không tải được game.js'; }
+        })();
+    })();
+    </script>
+</body>
+</html>
